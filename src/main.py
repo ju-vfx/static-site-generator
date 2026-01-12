@@ -1,6 +1,24 @@
 from textnode import TextNode, TextType
 from leafnode import LeafNode
 
+
+def split_nodes_delimiter(old_nodes, delimiter, text_type) -> list:
+    new_nodes = []
+    for old_node in old_nodes:
+        if not old_node.text_type == TextType.TEXT:
+            new_nodes.append(old_node)
+            continue
+        
+        split = old_node.text.split(delimiter)
+        if len(split) == 3:         
+            new_nodes.append(TextNode(text=split[0], text_type=TextType.TEXT))
+            new_nodes.append(TextNode(text=split[1], text_type=text_type))
+            new_nodes.append(TextNode(text=split[2], text_type=TextType.TEXT))
+        elif len(split) % 2 == 0:
+            raise Exception("Invalid markdown syntax")
+    return new_nodes
+        
+
 def text_node_to_html_node(text_node: TextNode) -> LeafNode:
     match (text_node.text_type):
         case TextType.TEXT:
@@ -19,8 +37,7 @@ def text_node_to_html_node(text_node: TextNode) -> LeafNode:
             raise Exception("Unknown TextType.")
 
 def main():
-    node = TextNode("This is some anchor text", TextType.LINK, "https://bootdev.com")
-    print(node)
-
+    pass
+    
 if __name__ == "__main__":
     main()
