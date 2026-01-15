@@ -232,19 +232,21 @@ def extract_markdown_links(text: str) -> list[tuple]:
 def split_nodes_delimiter(old_nodes, delimiter, text_type) -> list[TextNode]:
     new_nodes = []
     for old_node in old_nodes:
-        if not old_node.text_type == TextType.TEXT:
+        if old_node.text_type != TextType.TEXT:
             new_nodes.append(old_node)
             continue
-        
-        split = old_node.text.split(delimiter)
-        if len(split) == 1:
-            new_nodes.append(old_node)
-        elif len(split) == 3:         
-            new_nodes.append(TextNode(text=split[0], text_type=TextType.TEXT))
-            new_nodes.append(TextNode(text=split[1], text_type=text_type))
-            new_nodes.append(TextNode(text=split[2], text_type=TextType.TEXT))
-        elif len(split) % 2 == 0:
-            raise Exception("Invalid markdown syntax")
+        split_nodes = []
+        sections = old_node.text.split(delimiter)
+        if len(sections) % 2 == 0:
+            raise ValueError("invalid markdown, formatted section not closed")
+        for i in range(len(sections)):
+            if sections[i] == "":
+                continue
+            if i % 2 == 0:
+                split_nodes.append(TextNode(sections[i], TextType.TEXT))
+            else:
+                split_nodes.append(TextNode(sections[i], text_type))
+        new_nodes.extend(split_nodes)
     return new_nodes
         
 

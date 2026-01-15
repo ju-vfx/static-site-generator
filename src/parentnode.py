@@ -8,7 +8,7 @@ class ParentNode(HTMLNode):
         if self.tag == None:
             raise ValueError("ParentNode must have a tag.")
         if self.children == None or len(self.children) == 0:
-            raise ValueError("ParentNode must have children.")
+            raise ValueError(f"ParentNode {self.tag} must have children. Current children: {self.children}")
         
         return f"<{self.tag}>{"".join([child.to_html() for child in self.children])}</{self.tag}>"
         

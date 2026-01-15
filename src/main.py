@@ -1,6 +1,7 @@
 import os
 import shutil
 from helpers import extract_title, markdown_to_html_node
+from helpers import text_to_textnodes
 
 def copy_files(source: str, destination: str):
     source_entries = os.listdir(source)
@@ -35,17 +36,31 @@ def generate_page(from_path: str, template_path: str, dest_path: str):
     html_file = template_content.replace("{{ Title }}", title)
     html_file = html_file.replace("{{ Content }}", content.to_html())
 
+    if not os.path.exists(os.path.dirname(dest_path)):
+        os.makedirs(os.path.dirname(dest_path))
+
     with open(dest_path, 'w') as f:
         f.write(html_file)
+
+def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir_path: str):
+    
+    path_items = os.listdir(dir_path_content)
+    for item in path_items:
+        from_path = os.path.join(dir_path_content, item)
+        dest_path = os.path.join(dest_dir_path, item)
+        if os.path.isfile(from_path):
+            generate_page(from_path, template_path, os.path.join(os.path.dirname(dest_path), "index.html"))
+        else:
+            generate_pages_recursive(from_path, template_path, dest_path)
 
 def main():
     project_root = os.getcwd()
     static_to_public(project_root)
 
-    from_path = os.path.join(project_root, "content", "index.md")
+    dir_path_content = os.path.join(project_root, "content")
     template_path = os.path.join(project_root, "template.html")
-    dest_path = os.path.join(project_root, "public", "index.html")
-    generate_page(from_path, template_path, dest_path)
+    dest_dir_path = os.path.join(project_root, "public")
+    generate_pages_recursive(dir_path_content, template_path, dest_dir_path)   
 
 if __name__ == "__main__":
     main()
