@@ -57,7 +57,7 @@ def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir
             generate_pages_recursive(from_path, template_path, dest_path, basepath)
 
 def main():
-    basepath = sys.argv[0] if not sys.argv[0] == "" else "/"
+    basepath = sys.argv[1] if not sys.argv[1] == "" else "/"
     project_root = os.getcwd()
     static_to_public(project_root)
 
