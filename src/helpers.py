@@ -13,6 +13,14 @@ class BlockType(Enum):
     UNORDERED_LIST = "unordered_list"
     ORDERED_LIST = "ordered_list"
 
+def extract_title(markdown: str) -> str:
+    lines = markdown.splitlines()
+    for line in lines:
+        if line.startswith("# "):
+            return line.replace("# ", "").strip()
+    else:
+        raise Exception("No h1 header found")
+
 def text_to_children(text: str) -> list[LeafNode]:
     text_nodes = text_to_textnodes(text)
     children = []
@@ -38,8 +46,8 @@ def handle_code(md_block: str) -> ParentNode:
     return ParentNode("pre", children=[LeafNode("code", md_block)])
 
 def handle_quote(md_block: str) -> ParentNode:
-    md_block = md_block.replace("\n", " ") # Remove newlines
-    md_block = md_block.replace("> ", "") # Remove quote tag
+    #md_block = md_block.replace("\n", " ") # Remove newlines
+    md_block = md_block.replace(">", "").strip() # Remove quote tag
     children = text_to_children(md_block)
     return ParentNode("blockquote", children)
 
@@ -48,7 +56,7 @@ def handle_unordered_list(md_block: str) -> ParentNode:
     for line in md_block.split("- "):
         if line == "":
             continue
-        line_children = text_to_children(line)
+        line_children = text_to_children(line.strip())
         line_parent = ParentNode("li", children=line_children)
         parent.children.append(line_parent)
     return parent
@@ -58,7 +66,7 @@ def handle_ordered_list(md_block: str) -> ParentNode:
     for line in md_block.split("\n"):
         if line == "":
             continue
-        line_children = text_to_children(line)
+        line_children = text_to_children(line[3:])
         line_parent = ParentNode("li", children=line_children)
         parent.children.append(line_parent)
     return parent
@@ -99,7 +107,7 @@ def block_to_blocktype(markdown_block: str) -> BlockType:
     
     lines = markdown_block.split("\n")
     # Check for Quote matching
-    if all([x.startswith("> ") for x in lines]):
+    if all([x.startswith(">") for x in lines]):
         return BlockType.QUOTE
     # Check for unordered list matching
     if all([x.startswith("- ") for x in lines]):

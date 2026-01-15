@@ -8,6 +8,7 @@ from helpers import text_to_textnodes
 from helpers import markdown_to_blocks
 from helpers import BlockType, block_to_blocktype
 from helpers import markdown_to_html_node
+from helpers import extract_title
 
 class TestTextNodeToHtmlNode(unittest.TestCase):
     def test_text(self):
@@ -241,7 +242,16 @@ the **same** even with inline stuff
             html,
             "<div><pre><code>This is text that _should_ remain\nthe **same** even with inline stuff\n</code></pre></div>",
         )
-    
+
+class TestExtractHeaders(unittest.TestCase):
+    def test_header_eq(self):
+        self.assertEqual(extract_title("# Hello"), "Hello")
+
+    def test_header_exception(self):
+        self.assertRaises(Exception, extract_title, "Hello")
+        self.assertRaises(Exception, extract_title, " Hello")
+        self.assertRaises(Exception, extract_title, "## Hello")
+        self.assertRaises(Exception, extract_title, "### Hello")
 
 if __name__ == "__main__":
     unittest.main()
