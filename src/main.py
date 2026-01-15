@@ -17,11 +17,11 @@ def copy_files(source: str, destination: str):
             copy_files(src_path, dst_path)
 
 def static_to_public(root: str):
-    if os.path.exists(os.path.join(root, "public")):
-        shutil.rmtree(os.path.join(root, "public"))
-    os.mkdir(os.path.join(root, "public"))
+    if os.path.exists(os.path.join(root, "docs")):
+        shutil.rmtree(os.path.join(root, "docs"))
+    os.mkdir(os.path.join(root, "docs"))
 
-    copy_files(os.path.join(root, "static"), os.path.join(root, "public"))
+    copy_files(os.path.join(root, "static"), os.path.join(root, "docs"))
 
 def generate_page(from_path: str, template_path: str, dest_path: str, basepath: str):
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
